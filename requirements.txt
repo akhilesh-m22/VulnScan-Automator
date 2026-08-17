@@ -1,0 +1,15 @@
+# VulnScan Automator has NO third-party Python dependencies.
+# It uses only the Python standard library (argparse, ipaddress, subprocess,
+# xml.etree.ElementTree, ...) and talks to the Nmap command-line tool via
+# subprocess.
+#
+# IMPORTANT: Nmap itself must be installed separately on your system.
+# Nmap is a system tool, not a Python package, so it does NOT belong in
+# requirements.txt.
+#
+# Install Nmap:
+#   Windows     : download from https://nmap.org/download.html
+#                 (or: choco install nmap)
+#   Linux/Kali  : sudo apt update && sudo apt install nmap
+#
+# Verify with: nmap --version
