@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnScan Automator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-mesh">
+        <div class="mesh-blob blob-1"></div>
+        <div class="mesh-blob blob-2"></div>
+        <div class="mesh-blob blob-3"></div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo-icon"></div>
+                <h1>VulnScan Automator</h1>
+            </div>
+            <p>Defensive Service Scanner & Risk Assessment</p>
+        </header>
+
+        <main>
+            <section class="glass-panel search-section">
+                <form id="scan-form">
+                    <div class="input-group">
+                        <label for="target">Target (IP, Hostname, or CIDR)</label>
+                        <input type="text" id="target" name="target" placeholder="e.g. 192.168.1.10, scanme.nmap.org" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="ports">Ports (Optional)</label>
+                        <input type="text" id="ports" name="ports" placeholder="e.g. 22,80,443 or 1-1000" autocomplete="off">
+                    </div>
+                    <button type="submit" id="scan-btn">
+                        <span class="btn-text">Initiate Scan</span>
+                        <div class="spinner hidden" id="spinner"></div>
+                    </button>
+                </form>
+                <div id="loading-text" class="loading-text hidden">Scanning target... this may take a few minutes.</div>
+            </section>
+
+            <section id="results-section" class="results-section hidden">
+                <div id="error-message" class="alert alert-error hidden"></div>
+                
+                <div id="scan-results" class="hidden">
+                    <h2 class="section-title">Risk Summary</h2>
+                    <div class="summary-cards" id="summary-cards">
+                        <!-- Summary cards injected via JS -->
+                    </div>
+                    
+                    <h2 class="section-title">Discovered Services</h2>
+                    <div class="hosts-container" id="hosts-container">
+                        <!-- Host tables injected via JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>For authorized defensive assessment only. Powered by Nmap.</p>
+        </footer>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

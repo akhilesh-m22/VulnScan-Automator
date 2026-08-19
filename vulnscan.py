@@ -153,10 +153,34 @@ def is_valid_target(target):
 
 
 def find_nmap():
-    """Locate the nmap executable, or stop with a helpful message."""
+    """Locate the nmap executable, or raise RuntimeError with install hints."""
     nmap_path = shutil.which("nmap")
+
+    # If PATH lookup failed, check well-known install locations directly.
+    # This matters for web servers / services started from a terminal whose
+    # PATH was set before Nmap was installed (common on Windows: winget adds
+    # the Nmap folder to the user PATH, but running processes do not see it).
     if nmap_path is None:
-        error_exit(
+        known_locations = [
+            os.path.join(
+                os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+                "Nmap", "nmap.exe",
+            ),
+            os.path.join(
+                os.environ.get("ProgramFiles", r"C:\Program Files"),
+                "Nmap", "nmap.exe",
+            ),
+            "/usr/bin/nmap",
+            "/usr/local/bin/nmap",
+            "/opt/nmap/bin/nmap",
+        ]
+        for location in known_locations:
+            if os.path.isfile(location):
+                nmap_path = location
+                break
+
+    if nmap_path is None:
+        raise RuntimeError(
             "Nmap was not found on this system.\n"
             "        Please install Nmap first (it is a system tool, not a "
             "Python package):\n"
@@ -498,6 +522,23 @@ def write_report(target, command, hosts, duration):
 # ---------------------------------------------------------------------------
 
 
+def run_scan_api(target, ports=None):
+    """Programmatic API to run the scan and return results."""
+    if not is_valid_target(target):
+        raise ValueError(f"Invalid target: '{target}'")
+    nmap_path = find_nmap()
+    command = build_nmap_command(nmap_path, target, ports)
+    start = time.perf_counter()
+    try:
+        xml_output = run_nmap_scan(command)
+        hosts = parse_nmap_results(xml_output)
+    except Exception as e:
+        raise RuntimeError(f"Scan failed: {e}")
+    duration = time.perf_counter() - start
+    write_report(target, command, hosts, duration)
+    return hosts, duration
+
+
 def main():
     args = parse_args()
     setup_colors()
@@ -512,7 +553,10 @@ def main():
         )
 
     # Locate nmap, then build and run the scan command.
-    nmap_path = find_nmap()
+    try:
+        nmap_path = find_nmap()
+    except RuntimeError as e:
+        error_exit(str(e))
     command = build_nmap_command(nmap_path, args.target, args.ports)
 
     start = time.perf_counter()

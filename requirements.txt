@@ -13,3 +13,5 @@
 #   Linux/Kali  : sudo apt update && sudo apt install nmap
 #
 # Verify with: nmap --version
+
+Flask==3.0.3
